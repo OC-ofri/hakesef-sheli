@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* iPhone keeps viewport-fit=cover (safe-area insets). Android/others: no edge-to-edge, so nothing hides under the status or navigation bar */
+(function(){var a=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(a)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!ios){document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1, interactive-widget=resizes-content');document.documentElement.classList.add('android')}})();</script>
 <meta name="theme-color" content="#e3ebe0" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -310,6 +313,8 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
       <label class="field"><span class="field-label" id="budgetLbl">תקציב חודשי להוצאות</span>
         <input class="inp" id="setBudget" dir="ltr" style="text-align:right" inputmode="decimal" placeholder="בלי תקציב" autocomplete="off">
         <span class="help" style="display:block">עם תקציב רואים כמה נשאר לך, כמה אפשר להוציא ביום ואם הקצב בסדר. אפשר להשאיר ריק.</span></label>
+      <label class="field"><span class="field-label">החודש שלך מתחיל ב־</span><select class="inp" id="setCycle"></select>
+        <span class="help" style="display:block">למשל ביום שהמשכורת נכנסת. ככה התקציב רץ ממשכורת למשכורת.</span></label>
       <label class="field"><span class="field-label">השם שלך</span><input class="inp" id="setName" dir="auto" maxlength="20" placeholder="אביטל" autocomplete="off"></label>
       <label class="field" style="margin-bottom:6px"><span class="field-label">מטבע</span><select class="inp" id="setCurrency"></select></label>
     </div>
@@ -336,7 +341,7 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
       <p class="help">שחזור מגיבוי מחליף את כל מה שיש כרגע בטלפון.</p>
       <button class="btn danger wide" data-act="erase">מחיקת כל הנתונים</button>
     </div>
-    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.2</p>
+    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.3</p>
   </section>
 </div>
 
@@ -449,7 +454,7 @@ function defaultSavingCats() {
           { id: 'other-sav', type: 'saving', name: 'חיסכון', emoji: '🐷', slot: null, budget: 0, fixed: true }];
 }
 function freshState() {
-  return { v: 2, settings: { name: 'אביטל', nameSet: true, currency: 'ILS', budget: 0, theme: 'sage', lastBackup: null, snoozeUntil: 0, installDismissed: false, createdAt: Date.now(), lastCat: {} }, cats: defaultCats(), txs: [], recurring: [] };
+  return { v: 2, settings: { name: 'אביטל', nameSet: true, currency: 'ILS', budget: 0, theme: 'sage', lastBackup: null, snoozeUntil: 0, installDismissed: false, createdAt: Date.now(), lastCat: {}, cycleDay: 10 }, cats: defaultCats(), txs: [], recurring: [] };
 }
 function normalize(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.txs) || !Array.isArray(d.cats)) throw new Error('bad file');
@@ -462,6 +467,7 @@ function normalize(d) {
   if (!THEMES[settings.theme]) settings.theme = 'sage';
   if (!settings.nameSet) { if (!settings.name) settings.name = 'אביטל'; settings.nameSet = true; }
   settings.name = String(settings.name || '').slice(0, 20);
+  settings.cycleDay = d.settings && d.settings.cycleDay != null ? Math.min(28, Math.max(1, Math.round(+d.settings.cycleDay) || 1)) : 10;
   const usedSlots = new Set();
   const cats = d.cats.filter(c => c && c.id && c.name && TYPES.includes(c.type)).map(c => {
     const slot = c.type === 'expense' && Number.isInteger(c.slot) && c.slot >= 0 && c.slot < 8 && !usedSlots.has(c.slot) ? c.slot : null;
@@ -509,7 +515,7 @@ if (!state) state = freshState();
 save();
 let catMap = new Map();
 const t0 = new Date();
-let view = { y: t0.getFullYear(), m: t0.getMonth() };
+let view = { y: t0.getFullYear(), m: t0.getMonth() };  // replaced by the current budget period below
 let screen = 'overview', prevScreen = 'overview';
 const scrollPos = {};
 let filterCat = null, query = '';
@@ -592,8 +598,26 @@ function firstFreeSlot() {
   return null;
 }
 const unknownCat = { name: 'ללא קטגוריה', emoji: '•', slot: null };
-const isCurMonth = () => { const n = new Date(); return view.y === n.getFullYear() && view.m === n.getMonth(); };
-function monthTx(y, m) { const k = mkey(y, m) + '-'; return state.txs.filter(t => t.date.startsWith(k)); }
+/* A "month" here is a budget period: from cycleDay of month m up to the day before cycleDay of the next month. */
+const cycleDay = () => Math.min(28, Math.max(1, (state && state.settings.cycleDay) || 1));
+function periodOf(d) {
+  let y = d.getFullYear(), m = d.getMonth();
+  if (d.getDate() < cycleDay()) { const p = new Date(y, m - 1, 1); y = p.getFullYear(); m = p.getMonth(); }
+  return { y, m };
+}
+function periodRange(y, m) {
+  const S = cycleDay(), start = new Date(y, m, S), end = new Date(y, m + 1, S), last = new Date(y, m + 1, S - 1);
+  return { start, end, last, startISO: isoDate(start), endISO: isoDate(end), days: Math.round((end - start) / DAY) };
+}
+function periodLabel(y, m) {
+  if (cycleDay() === 1) return fmtMonth.format(new Date(y, m, 1));
+  const r = periodRange(y, m);
+  const yr = r.start.getFullYear() !== new Date().getFullYear() ? ` ${r.start.getFullYear()}` : '';
+  return `${fmtDayShort.format(r.start)} – ${fmtDayShort.format(r.last)}${yr}`;
+}
+const isCurMonth = () => { const p = periodOf(new Date()); return view.y === p.y && view.m === p.m; };
+function monthTx(y, m) { const r = periodRange(y, m); return state.txs.filter(t => t.date >= r.startISO && t.date < r.endISO); }
+const untilWord = () => cycleDay() === 1 ? 'לסוף החודש' : `עד ה־${cycleDay()}`;
 function sums(list) {
   let inc = 0, exp = 0, sav = 0; const by = new Map();
   for (const t of list) {
@@ -620,7 +644,7 @@ function render() {
 }
 
 function renderMonthNav() {
-  const label = fmtMonth.format(new Date(view.y, view.m, 1));
+  const label = periodLabel(view.y, view.m);
   const html = `<button class="nav-arrow" data-nav="-1" aria-label="החודש הקודם">${ICON.chevR}</button>
     <span class="month-label" aria-live="polite">${esc(label)}</span>
     <button class="nav-arrow" data-nav="1" aria-label="החודש הבא">${ICON.chevL}</button>
@@ -638,33 +662,33 @@ function renderHero(list) {
   const budget = state.settings.budget;
   const n = new Date();
   const cur = isCurMonth();
-  const dim = new Date(view.y, view.m + 1, 0).getDate();
-  const day = n.getDate();
+  const pr = periodRange(view.y, view.m);
+  const dim = pr.days;
+  const day = Math.min(dim, Math.max(1, Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - pr.start) / DAY + 0.5) + 1));
   const daysLeft = dim - day + 1;
-  const monthName = fmtMonthName.format(new Date(view.y, view.m, 1));
   let label, big, bigCls = '', sub = '';
   const notes = [];
 
   if (budget > 0) {
     const left = budget - exp;
-    if (left >= 0) { label = cur ? 'נשאר לך מהתקציב החודש' : `נשאר מהתקציב של ${monthName}`; big = money(left); }
+    if (left >= 0) { label = cur ? 'נשאר לך מהתקציב החודש' : 'נשאר מהתקציב באותו חודש'; big = money(left); }
     else { label = 'חריגה מהתקציב'; big = money(-left); bigCls = 'over'; }
-    sub = `מתוך ${money(budget)}` + (cur ? `, ${daysLeft === 1 ? 'היום אחרון בחודש' : `עוד ${daysLeft} ימים לסוף החודש`}` : '');
+    sub = `מתוך ${money(budget)}` + (cur ? `, ${daysLeft === 1 ? 'היום אחרון בחודש' : `עוד ${daysLeft} ימים ${untilWord()}`}` : '');
     if (cur && left > 0) {
       const diff = Math.round((budget * day / dim - exp) / 100) * 100;
       if (diff >= 0) notes.push(`<span class="ok">${ICON.check}<span>את <b>${money(diff)}</b> מתחת לקצב המתוכנן. יפה מאוד!</span></span>`);
       else notes.push(`<span class="warn">${ICON.warn}<span>את <b>${money(-diff)}</b> מעל הקצב המתוכנן עד היום</span></span>`);
       const per = left / daysLeft;
       const r = per >= 1000 ? Math.floor(per / 100) * 100 : Math.floor(per);
-      notes.push(`<span>${ICON.cal}<span>אפשר להוציא בערך <b>${money(r)}</b> ליום עד סוף החודש</span></span>`);
+      notes.push(`<span>${ICON.cal}<span>אפשר להוציא בערך <b>${money(r)}</b> ליום ${untilWord()}</span></span>`);
     }
-    if (left < 0) notes.push(`<span class="warn">${ICON.warn}<span>ההוצאות עברו את התקציב של ${monthName}</span></span>`);
+    if (left < 0) notes.push(`<span class="warn">${ICON.warn}<span>ההוצאות עברו את התקציב ${cur ? 'של החודש' : 'של אותו חודש'}</span></span>`);
   } else {
-    label = cur ? 'הוצאות החודש' : `הוצאות ב${monthName}`;
+    label = cur ? 'הוצאות החודש' : 'הוצאות באותו חודש';
     big = money(exp);
     sub = `<button class="link-btn" data-act="set-budget">הגדרת תקציב חודשי</button> כדי לראות כמה נשאר לך`;
   }
-  if (sav) notes.push(`<span class="ok">${ICON.trend}<span>חסכת <b>${money(sav)}</b> ${cur ? 'החודש' : `ב${monthName}`}. כל הכבוד!</span></span>`);
+  if (sav) notes.push(`<span class="ok">${ICON.trend}<span>חסכת <b>${money(sav)}</b> ${cur ? 'החודש' : 'באותו חודש'}. כל הכבוד!</span></span>`);
   if (!state.txs.length) notes.push(`<span>${ICON.check}<span>${state.settings.name ? `היי ${esc(state.settings.name)}! ` : ''}מתחילים עם ה־<b>+</b> למטה. כל הוצאה לוקחת כמה שניות.</span></span>`);
 
   const segs = []; let other = 0; const otherIds = [];
@@ -692,11 +716,10 @@ function renderHero(list) {
 
 function renderCats(list) {
   const { exp, by } = sums(list);
-  const monthName = fmtMonthName.format(new Date(view.y, view.m, 1));
   $('#catTotal').innerHTML = exp ? money(exp) : '';
   const rows = catsOf('expense').map(c => ({ c, a: by.get(c.id) || 0 })).filter(r => r.a > 0 || r.c.budget > 0)
     .sort((a, b) => b.a - a.a || b.c.budget - a.c.budget);
-  if (!rows.length) { $('#catList').innerHTML = `<p class="empty">עוד אין הוצאות ב${monthName}.</p>`; return; }
+  if (!rows.length) { $('#catList').innerHTML = `<p class="empty">עוד אין הוצאות ${isCurMonth() ? 'החודש' : 'באותו חודש'}.</p>`; return; }
   $('#catList').innerHTML = rows.map(({ c, a }) => {
     let w, meta, over = false;
     if (c.budget > 0) {
@@ -727,10 +750,8 @@ function barPath(x, base, w, h, r) {
 function renderTrend() {
   const el = $('#trend');
   const W = Math.max(260, el.clientWidth || 320), H = 184;
-  const byMonth = new Map();
-  for (const t of state.txs) if (t.type === 'expense') { const k = t.date.slice(0, 7); byMonth.set(k, (byMonth.get(k) || 0) + t.amount); }
   const months = [];
-  for (let i = 5; i >= 0; i--) { const d = new Date(view.y, view.m - i, 1); months.push({ y: d.getFullYear(), m: d.getMonth(), v: byMonth.get(mkey(d.getFullYear(), d.getMonth())) || 0 }); }
+  for (let i = 5; i >= 0; i--) { const d = new Date(view.y, view.m - i, 1); months.push({ y: d.getFullYear(), m: d.getMonth(), v: sums(monthTx(d.getFullYear(), d.getMonth())).exp }); }
   const budget = state.settings.budget;
   const maxV = Math.max(budget, ...months.map(m => m.v));
   if (!maxV) { el.innerHTML = '<p class="empty">הגרף יופיע אחרי שיהיו הוצאות.</p>'; $('#trendFoot').innerHTML = ''; return; }
@@ -752,7 +773,7 @@ function renderTrend() {
     if (mo.v > 0) s += `<path d="${barPath(cx - bw / 2, base, bw, Math.max(2, base - Y(mo.v)), 4)}" fill="${sel ? 'var(--accent)' : 'var(--bar-muted)'}"/>`;
     if (sel && mo.v > 0) s += `<text class="val-text" x="${cx}" y="${Y(mo.v) - 8}" text-anchor="middle">${money(mo.v)}</text>`;
     s += `<text class="axis-text ${sel ? 'sel' : ''}" x="${cx}" y="${H - 8}" text-anchor="middle">${esc(fmtMonthShort.format(new Date(mo.y, mo.m, 1)))}</text>`;
-    s += `<rect class="hit" x="${x0}" y="0" width="${band}" height="${H}" data-goto="${mo.y}-${mo.m}" data-tip="${esc(fmtMonth.format(new Date(mo.y, mo.m, 1)) + ': ' + money(mo.v))}"/>`;
+    s += `<rect class="hit" x="${x0}" y="0" width="${band}" height="${H}" data-goto="${mo.y}-${mo.m}" data-tip="${esc(periodLabel(mo.y, mo.m) + ': ' + money(mo.v))}"/>`;
   });
   s += '</svg>';
   el.innerHTML = s;
@@ -773,10 +794,9 @@ function renderTx(list) {
   $('#filterChip').innerHTML = fc ? `<button class="chip-filter" data-act="clear-filter"><span>רק ${esc(fc.emoji)} ${esc(fc.name)}</span>${sv('<path d="M18 6 6 18M6 6l12 12"/>', 16)}<span class="sr-only">ניקוי סינון</span></button>` : '';
   const el = $('#txList');
   if (!rows.length) {
-    const monthName = fmtMonthName.format(new Date(view.y, view.m, 1));
     el.innerHTML = (filterCat || q)
       ? `<p class="empty">לא נמצאו תנועות. <button class="link-btn" data-act="clear-filter">ניקוי החיפוש</button></p>`
-      : `<p class="empty">אין עדיין תנועות ב${monthName}.<br>מוסיפים עם ה־+ למטה.</p>`;
+      : `<p class="empty">אין עדיין תנועות ${isCurMonth() ? 'החודש' : 'באותו חודש'}.<br>מוסיפים עם ה־+ למטה.</p>`;
     return;
   }
   const recIds = new Set(state.recurring.map(r => r.id));
@@ -864,7 +884,7 @@ let editing = null, sheetType = 'expense', sheetCat = null, repeatOn = false;
 const amountInp = $('#txAmount');
 
 function fitAmount() { amountInp.style.width = Math.max(2.2, (amountInp.value || '0').length + 0.6) + 'ch'; }
-function defaultDate() { return isCurMonth() ? todayISO() : `${mkey(view.y, view.m)}-01`; }
+function defaultDate() { return isCurMonth() ? todayISO() : periodRange(view.y, view.m).startISO; }
 function openTx(tx) {
   editing = tx || null;
   sheetType = tx ? tx.type : 'expense';
@@ -955,7 +975,8 @@ $('#txForm').addEventListener('submit', e => {
   save();
   sheet.close();
   const d = parseISO(date);
-  if (!tx.rec && (d.getFullYear() !== view.y || d.getMonth() !== view.m)) msg += ` (נשמר ב${fmtMonthName.format(d)})`;
+  const vr = periodRange(view.y, view.m);
+  if (!tx.rec && (date < vr.startISO || date >= vr.endISO)) msg += ` (${dayLabel(date, true)})`;
   render();
   vibrate(12);
   toast(msg);
@@ -997,6 +1018,7 @@ function fillSettings() {
   const s = state.settings;
   catMap = new Map(state.cats.map(c => [c.id, c]));
   $('#setName').value = s.name;
+  $('#setCycle').innerHTML = Array.from({ length: 28 }, (_, i) => i + 1).map(d => `<option value="${d}" ${d === cycleDay() ? 'selected' : ''}>${d === 1 ? 'ב־1 לחודש (חודש רגיל)' : `ב־${d} לחודש`}</option>`).join('');
   $('#setCurrency').innerHTML = Object.entries(CURRENCIES).map(([k, v]) => `<option value="${k}" ${k === s.currency ? 'selected' : ''}>${v[1]}</option>`).join('');
   $('#setBudget').value = s.budget ? String(s.budget / 100) : '';
   $('#budgetLbl').textContent = `תקציב חודשי להוצאות (${sym()})`;
@@ -1048,6 +1070,7 @@ $('.screen[data-screen="settings"]').addEventListener('change', e => {
     save(); render(); return;
   }
   if (t.id === 'setName') { s.name = t.value.trim().slice(0, 20); s.nameSet = true; }
+  else if (t.id === 'setCycle') { s.cycleDay = Math.min(28, Math.max(1, +t.value || 1)); view = periodOf(new Date()); }
   else if (t.id === 'setCurrency') { s.currency = CURRENCIES[t.value] ? t.value : 'ILS'; $('#budgetLbl').textContent = `תקציב חודשי להוצאות (${sym()})`; renderRecurring(); }
   else if (t.id === 'setBudget') { s.budget = t.value.trim() ? (parseAmount(t.value) || 0) : 0; t.value = s.budget ? String(s.budget / 100) : ''; }
   else return;
@@ -1163,7 +1186,7 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if (d.nav !== undefined) {
     const step = +d.nav;
-    if (step === 0) { const n = new Date(); view = { y: n.getFullYear(), m: n.getMonth() }; }
+    if (step === 0) { view = periodOf(new Date()); }
     else { const nd = new Date(view.y, view.m + step, 1); view = { y: nd.getFullYear(), m: nd.getMonth() }; }
     render(); return;
   }
@@ -1192,7 +1215,7 @@ document.addEventListener('click', e => {
       const keepTheme = state.settings.theme, keepName = state.settings.name;
       state = freshState(); state.settings.theme = keepTheme; state.settings.name = keepName;
       save(); applyTheme(); filterCat = null; query = '';
-      const n = new Date(); view = { y: n.getFullYear(), m: n.getMonth() };
+      view = periodOf(new Date());
       fillSettings(); render(); toast('כל הנתונים נמחקו');
     }); break;
     case 'add-cat': {
@@ -1262,6 +1285,7 @@ if (/^https?:$/.test(location.protocol)) {
 }
 
 applyTheme();
+view = periodOf(new Date());
 const addedOnOpen = runRecurring();
 render();
 if (addedOnOpen) toast(`נוספו ${plural(addedOnOpen, 'תנועה קבועה אחת', 'תנועות קבועות')} 🔁`);
