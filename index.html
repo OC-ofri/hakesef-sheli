@@ -167,7 +167,7 @@ svg{flex:none}
 .tabbar [data-tab]:active{transform:scale(.94)}
 .tabbar .add{justify-self:center;width:62px;height:62px;border-radius:21px;border:0;background:var(--ink);color:var(--page);display:grid;place-items:center;box-shadow:var(--shadow);transform:translateY(-16px)}
 .tabbar .add:active{transform:translateY(-16px) scale(.93)}
-body[data-screen="settings"] .tabbar{display:none}
+body[data-screen="settings"] .tabbar,body[data-screen="import"] .tabbar{display:none}
 
 /* Add / edit sheet: sits right above the keyboard (see syncKeyboard) */
 dialog.sheet{border:0;padding:0;margin:auto auto var(--kb,0px);width:100%;max-width:520px;max-height:calc(var(--vvh,100dvh) - 8px);border-radius:26px 26px 0 0;
@@ -251,11 +251,29 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .back-btn{display:flex;align-items:center;gap:2px;border:0;background:transparent;font-weight:650;font-size:16px;padding:8px 4px;margin-inline-start:-6px;color:var(--ink)}
 .appbar.sub{justify-content:flex-start;gap:6px}
 .foot{color:var(--ink-3);font-size:12.5px;text-align:center;margin:18px 0 0}
+.page-title{font-size:26px;margin:0 4px 12px;letter-spacing:-.02em}
+.hdr-actions{display:flex;align-items:center;gap:10px}
+.pill-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:650;font-size:13.5px;color:var(--ink)}
+.pill-btn svg{width:16px;height:16px;color:var(--accent)}
+.pill-btn:active{transform:scale(.96)}
+.steps{margin:0;padding-inline-start:20px;display:grid;gap:6px;color:var(--ink-2)}
+.steps b{color:var(--ink)}
+.imp-sum{margin:0 4px 6px}
+.imp-list{padding-top:4px;padding-bottom:4px}
+.imp-row{display:grid;grid-template-columns:24px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0}
+.imp-row + .imp-row{border-top:1px solid var(--line)}
+.imp-row input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--accent)}
+.imp-row.off .ico,.imp-row.off .imp-main,.imp-row.off .amt{opacity:.45}
+.imp-main{display:grid;gap:4px;min-width:0;justify-items:start}
+.imp-meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.imp-cat{min-height:34px;height:34px;font-size:13.5px;padding-inline-start:10px;padding-inline-end:30px;border-radius:10px;background-position:left 10px center;max-width:100%;width:auto}
+.dup-tag{font-size:12px;font-weight:650;color:var(--crit)}
+.imp-bar{position:sticky;bottom:0;padding:14px 0 calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(to bottom,transparent,var(--page) 26%);display:grid;justify-items:center}
 
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,16px);opacity:0;pointer-events:none;
   background:var(--ink);color:var(--page);border-radius:16px;padding:11px 16px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);
   transition:opacity .18s,transform .18s;z-index:50;width:max-content;max-width:calc(100% - 32px);font-size:14.5px;font-weight:560}
-body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}
+body[data-screen="settings"] .toast,body[data-screen="import"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:transparent;color:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
 .tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--page);font-size:13px;font-weight:560;padding:6px 10px;border-radius:9px;white-space:nowrap;box-shadow:var(--shadow)}
@@ -296,7 +314,7 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
 
   <!-- Transactions -->
   <section class="screen" data-screen="tx" hidden>
-    <header class="appbar"><h1>תנועות</h1><span class="muted" id="txCount"></span></header>
+    <header class="appbar"><h1>תנועות</h1><div class="hdr-actions"><span class="muted" id="txCount"></span><button class="pill-btn" data-act="open-import"><span data-ico="download"></span>ייבוא ממקס</button></div></header>
     <div class="month-nav" data-monthnav></div>
     <label class="search"><span class="sr-only">חיפוש</span><span data-ico="search"></span>
       <input id="search" type="search" dir="auto" placeholder="חיפוש לפי הערה, קטגוריה או סכום" autocomplete="off" enterkeyhint="search"></label>
@@ -307,7 +325,7 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
   <!-- Settings -->
   <section class="screen" data-screen="settings" hidden>
     <header class="appbar sub"><button class="back-btn" data-act="back"><span data-ico="chevR"></span>חזרה</button></header>
-    <h1 style="font-size:26px;margin:0 4px 12px;letter-spacing:-.02em">הגדרות</h1>
+    <h1 class="page-title">הגדרות</h1>
     <div class="panel">
       <div class="field"><span class="field-label">צבעים</span><div class="swatches" id="themeSwatches" role="group" aria-label="ערכת צבעים"></div></div>
       <label class="field"><span class="field-label" id="budgetLbl">תקציב חודשי להוצאות</span>
@@ -334,6 +352,7 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
       <p class="help">הנתונים נשמרים רק בטלפון שלך ולא נשלחים לשום מקום. ניקוי נתוני הדפדפן או מחיקת האפליקציה ימחקו אותם, לכן כדאי להוריד גיבוי מדי פעם.</p>
       <p class="last-backup" id="lastBackup"></p>
       <div class="data-btns">
+        <button class="btn row" data-act="open-import"><span data-ico="download"></span>ייבוא עסקאות ממקס</button>
         <button class="btn row" data-act="backup"><span data-ico="download"></span>הורדת גיבוי</button>
         <button class="btn row" data-act="restore"><span data-ico="upload"></span>שחזור מגיבוי</button>
         <button class="btn row" data-act="csv"><span data-ico="table"></span>ייצוא לאקסל (CSV)</button>
@@ -341,7 +360,13 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
       <p class="help">שחזור מגיבוי מחליף את כל מה שיש כרגע בטלפון.</p>
       <button class="btn danger wide" data-act="erase">מחיקת כל הנתונים</button>
     </div>
-    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.3</p>
+    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.4</p>
+  </section>
+  <!-- Import from Max -->
+  <section class="screen" data-screen="import" hidden>
+    <header class="appbar sub"><button class="back-btn" data-act="back"><span data-ico="chevR"></span>חזרה</button></header>
+    <h1 class="page-title">ייבוא ממקס</h1>
+    <div id="impBody"></div>
   </section>
 </div>
 
@@ -385,6 +410,7 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tip" id="tip" hidden></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="maxFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
 
 <script>
 (() => {
@@ -454,7 +480,7 @@ function defaultSavingCats() {
           { id: 'other-sav', type: 'saving', name: 'חיסכון', emoji: '🐷', slot: null, budget: 0, fixed: true }];
 }
 function freshState() {
-  return { v: 2, settings: { name: 'אביטל', nameSet: true, currency: 'ILS', budget: 0, theme: 'sage', lastBackup: null, snoozeUntil: 0, installDismissed: false, createdAt: Date.now(), lastCat: {}, cycleDay: 10 }, cats: defaultCats(), txs: [], recurring: [] };
+  return { v: 2, settings: { name: 'אביטל', nameSet: true, currency: 'ILS', budget: 0, theme: 'sage', lastBackup: null, snoozeUntil: 0, installDismissed: false, createdAt: Date.now(), lastCat: {}, cycleDay: 10, lastImport: null, importSnooze: 0 }, cats: defaultCats(), txs: [], recurring: [], merchants: {}, ignored: [] };
 }
 function normalize(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.txs) || !Array.isArray(d.cats)) throw new Error('bad file');
@@ -490,9 +516,14 @@ function normalize(d) {
     const type = toType(t.type);
     const o = { id: String(t.id || uid()), type, amount: Math.round(+t.amount), cat: fixCat(t.cat, type), date: t.date, note: String(t.note || '').slice(0, 200), created: +t.created || Date.now() };
     if (t.rec) o.rec = String(t.rec);
+    if (t.imp) o.imp = String(t.imp).slice(0, 300);
+    if (t.mer) o.mer = String(t.mer).slice(0, 100);
     return o;
   });
-  return { v: 2, settings, cats, txs, recurring };
+  const merchants = {};
+  if (d.merchants && typeof d.merchants === 'object') for (const [k, v] of Object.entries(d.merchants)) if (byId.has(String(v))) merchants[String(k).slice(0, 80)] = String(v);
+  const ignored = Array.isArray(d.ignored) ? d.ignored.map(String).slice(-3000) : [];
+  return { v: 2, settings, cats, txs, recurring, merchants, ignored };
 }
 
 let storageOK = true;
@@ -516,7 +547,7 @@ save();
 let catMap = new Map();
 const t0 = new Date();
 let view = { y: t0.getFullYear(), m: t0.getMonth() };  // replaced by the current budget period below
-let screen = 'overview', prevScreen = 'overview';
+let screen = 'overview';
 const scrollPos = {};
 let filterCat = null, query = '';
 
@@ -827,6 +858,8 @@ function renderBanner() {
   if (!storageOK) {
     icon = ICON.warn; cls = 'banner warn';
     html = `<p><b>הדפדפן לא שומר את הנתונים</b> (אולי גלישה בסתר). כדאי להוריד גיבוי לפני שסוגרים.</p><div class="b-actions"><button class="btn primary" data-act="backup">הורדת גיבוי</button></div>`;
+  } else if (s.lastImport && now - s.lastImport > 7 * DAY && now > (s.importSnooze || 0)) {
+    html = `<p>עבר שבוע מהייבוא האחרון ממקס. להכניס את העסקאות החדשות?</p><div class="b-actions"><button class="btn primary" data-act="open-import">ייבוא עכשיו</button><button class="btn" data-act="snooze-import">אחר כך</button></div>`;
   } else if (state.txs.length >= 5 && now > (s.snoozeUntil || 0) && (s.lastBackup ? now - s.lastBackup > 30 * DAY : now - s.createdAt > 14 * DAY)) {
     html = `<p>הנתונים שמורים רק בטלפון שלך. גיבוי שומר עליהם גם אם משהו נמחק.</p><div class="b-actions"><button class="btn primary" data-act="backup">גיבוי עכשיו</button><button class="btn" data-act="snooze">אחר כך</button></div>`;
   } else if (canInstall() && !s.installDismissed && (installEvt || matchMedia('(pointer: coarse)').matches)) {
@@ -840,30 +873,40 @@ function renderBanner() {
 }
 
 /* ---------- screens + history (Android back button closes things) ---------- */
+const SUB = new Set(['settings', 'import']);
+let mainScreen = 'overview', subStack = [], pendingMain = null;
 function showScreen(name, fromPop) {
-  if (name === screen) { if (name !== 'settings') window.scrollTo(0, 0); return; }
+  if (name === screen) { if (!SUB.has(name)) window.scrollTo(0, 0); return; }
   scrollPos[screen] = window.scrollY;
-  if (name === 'settings') {
-    prevScreen = screen;
-    if (!fromPop) history.pushState({ layer: 'settings' }, '');
-    fillSettings();
-  }
+  if (SUB.has(name) && !fromPop) { history.pushState({ layer: name }, ''); subStack.push(name); }
+  if (!SUB.has(name)) mainScreen = name;
+  if (name === 'settings') fillSettings();
+  if (name === 'import') renderImport();
   screen = name;
   document.body.dataset.screen = name;
   $$('.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
   $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === name ? 'page' : 'false'));
   hideTip();
-  if (name !== 'settings') render();
-  window.scrollTo(0, name === 'settings' ? 0 : (scrollPos[name] || 0));
+  if (!SUB.has(name)) render();
+  window.scrollTo(0, SUB.has(name) ? 0 : (scrollPos[name] || 0));
 }
 function goBack() {
-  if (history.state && history.state.layer === 'settings') history.back();
-  else showScreen(prevScreen);
+  if (history.state && SUB.has(history.state.layer)) history.back();
+  else showScreen(mainScreen);
+}
+function leaveSubScreens(target) {
+  if (subStack.length && history.state && SUB.has(history.state.layer)) { pendingMain = target; history.go(-subStack.length); }
+  else showScreen(target);
 }
 window.addEventListener('popstate', () => {
   const layer = history.state && history.state.layer;
   if (sheet.open && layer !== 'sheet') sheet.close();
-  if (screen === 'settings' && layer !== 'settings' && layer !== 'sheet') showScreen(prevScreen, true);
+  if (SUB.has(layer)) { subStack = subStack.slice(0, subStack.lastIndexOf(layer) + 1); if (screen !== layer) showScreen(layer, true); }
+  else if (layer !== 'sheet') {
+    subStack = [];
+    const target = pendingMain || (SUB.has(screen) ? mainScreen : null); pendingMain = null;
+    if (target && target !== screen) showScreen(target, true); else if (target) render();
+  }
 });
 
 /* ---------- keep the add sheet above the on-screen keyboard ---------- */
@@ -955,7 +998,7 @@ $('#txForm').addEventListener('submit', e => {
   const wasEdit = !!editing;
   const tpl = editing && editing.rec ? state.recurring.find(r => r.id === editing.rec) : null;
   let tx;
-  if (editing) { tx = editing; Object.assign(tx, { type, amount, cat, date, note }); }
+  if (editing) { tx = editing; Object.assign(tx, { type, amount, cat, date, note }); if (tx.mer && type !== 'income') state.merchants[normMer(tx.mer)] = cat; }
   else { tx = { id: uid(), type, amount, cat, date, note, created: Date.now() }; state.txs.push(tx); }
   let msg = wasEdit ? 'השינויים נשמרו' : WORD[type][2];
   if (repeatOn) {
@@ -1153,6 +1196,241 @@ $('#importFile').addEventListener('change', async e => {
   } catch (err) { toast('הקובץ הזה לא גיבוי של האפליקציה. צריך לבחור את קובץ ה־json שירד מ"הורדת גיבוי"'); }
 });
 
+/* ---------- import from Max (credit/debit card export) ---------- */
+// Minimal offline .xlsx reader: zip central directory + DecompressionStream + DOMParser. No libraries.
+async function readXlsx(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder();
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('notzip');
+  const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const files = {};
+  for (let i = 0; i < count && dv.getUint32(p, true) === 0x02014b50; i++) {
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    files[td.decode(u8.subarray(p + 46, p + 46 + nlen))] = { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+    p += 46 + nlen + xlen + clen;
+  }
+  const read = async name => {
+    const f = files[name]; if (!f) return null;
+    const start = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true);
+    const data = u8.subarray(start, start + f.size);
+    if (f.method === 0) return td.decode(data);
+    if (typeof DecompressionStream === 'undefined') throw new Error('oldbrowser');
+    const out = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    return td.decode(out);
+  };
+  const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+  const all = (el, tag) => [...el.getElementsByTagNameNS('*', tag)];
+  const shared = [];
+  const ss = await read('xl/sharedStrings.xml');
+  if (ss) for (const si of all(xml(ss), 'si')) shared.push(all(si, 't').map(t => t.textContent).join(''));
+  const colIdx = ref => { let n = 0; for (const ch of String(ref).replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const names = Object.keys(files).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
+  const sheets = [];
+  for (const n of names) {
+    const rows = [];
+    for (const r of all(xml(await read(n)), 'row')) {
+      const row = []; let k = 0;
+      for (const c of all(r, 'c')) {
+        const ref = c.getAttribute('r'); const col = ref ? colIdx(ref) : k; k = col + 1;
+        const t = c.getAttribute('t'); let v = null;
+        if (t === 'inlineStr') v = all(c, 't').map(x => x.textContent).join('');
+        else { const ve = all(c, 'v')[0]; if (ve) { v = ve.textContent; if (t === 's') v = shared[+v]; else if (t === 'b') v = v === '1'; else if (t !== 'str' && t !== 'e') v = Number(v); } }
+        row[col] = v;
+      }
+      rows.push(row);
+    }
+    sheets.push(rows);
+  }
+  return sheets;
+}
+function readCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return [rows];
+}
+function toISODate(v) {
+  if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * DAY); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; }
+  const m = String(v || '').trim().match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})$/);
+  if (!m) return null;
+  let [, d, mo, y] = m.map(Number); if (y < 100) y += 2000;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+function toCents(v) {
+  if (typeof v === 'number') return Math.round(v * 100);
+  const s = String(v || '').replace(/[^\d.,\-]/g, '').replace(/,/g, '');
+  const n = parseFloat(s); return Number.isFinite(n) ? Math.round(n * 100) : null;
+}
+function parseMax(sheets) {
+  const out = [];
+  for (const rows of sheets) {
+    const hi = rows.findIndex(r => r && r.some(c => /תאריך עסקה/.test(String(c ?? ''))) && r.some(c => /בית ה?עסק/.test(String(c ?? ''))));
+    if (hi < 0) continue;
+    const H = rows[hi].map(c => String(c ?? '').trim());
+    const find = re => H.findIndex(h => re.test(h));
+    const ci = { date: find(/^תאריך עסקה/), mer: find(/בית ה?עסק/), cat: find(/^קטגוריה/), amt: find(/^סכום חיוב/), type: find(/^סוג עסקה/), note: find(/^הערות/) };
+    if (ci.amt < 0) ci.amt = find(/סכום/);
+    if (ci.date < 0 || ci.mer < 0 || ci.amt < 0) continue;
+    for (const r of rows.slice(hi + 1)) {
+      if (!r) continue;
+      const date = toISODate(r[ci.date]); const cents = toCents(r[ci.amt]); const merchant = String(r[ci.mer] ?? '').trim();
+      if (!date || cents == null || !cents || !merchant) continue;
+      const type = ci.type >= 0 ? String(r[ci.type] ?? '') : '';
+      out.push({ date, merchant, amount: Math.abs(cents), refund: cents < 0 || /זיכוי/.test(type), maxCat: ci.cat >= 0 ? String(r[ci.cat] ?? '').trim() : '', extra: ci.note >= 0 ? String(r[ci.note] ?? '').trim() : '' });
+    }
+  }
+  return out;
+}
+const normMer = s => String(s || '').toLowerCase().replace(/[0-9]/g, ' ').replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const DEF_NAMES = ['סופר ומכולת', 'אוכל בחוץ', 'תחבורה', 'בית וחשבונות', 'קניות', 'בריאות וטיפוח', 'בילויים', 'מנויים'];
+function defaultCatId(slot) {
+  const exp = state.cats.filter(c => c.type === 'expense');
+  const c = exp.find(c => c.name === DEF_NAMES[slot]) || exp.find(c => c.slot === slot);
+  return c ? c.id : 'other-exp';
+}
+function guessCat(merchant, maxCat) {
+  const n = merchant, m = maxCat || '';
+  const KW = [[/סופר.?פארם|super.?pharm|בית מרקחת|מכבי|כללית|מאוחדת/i, 5], [/spotify|netflix|apple\.com|itunes|youtube|disney|openai|chatgpt/i, 7],
+    [/וולט|wolt|תן ביס|10bis/i, 1], [/רב.?קו|gett|pango|פנגו|סלופארק|רכבת ישראל/i, 2],
+    [/שופרסל|רמי לוי|ויקטורי|יוחננוף|אושר עד|טיב טעם|יינות ביתן|קרפור|חצי חינם/i, 0]];
+  for (const [re, slot] of KW) if (re.test(n)) return defaultCatId(slot);
+  let slot = null;
+  if (/דלק|חשמל וגז/.test(m)) slot = /פז|סונול|דלק|דור אלון|yellow|ten\b|טן /i.test(n) ? 2 : 3;
+  else if (/מזון|צריכה|סופרמרקט/.test(m)) slot = 0;
+  else if (/מסעד|קפה|ברים|מזון מהיר/.test(m)) slot = 1;
+  else if (/תחבורה|רכב|חניה/.test(m)) slot = 2;
+  else if (/ביטוח|פיננס|עירי|ממשל|מוסדות|ארנונה|מים/.test(m)) slot = 3;
+  else if (/אופנה|הלבשה|הנעלה|עיצוב|ריהוט|חשמל ומחשבים|מוצרי חשמל|ספרים|צעצוע|מתנות|קניות/.test(m)) slot = 4;
+  else if (/רפואה|מרקחת|קוסמטיקה|טיפוח|בריאות|אופטיקה/.test(m)) slot = 5;
+  else if (/פנאי|בידור|ספורט|תיירות|טיסות|נופש|תרבות/.test(m)) slot = 6;
+  else if (/תקשורת|סטרימינג|מנוי/.test(m)) slot = 7;
+  return slot == null ? 'other-exp' : defaultCatId(slot);
+}
+function categorize(r) {
+  if (r.refund) return 'other-inc';
+  const learned = state.merchants[normMer(r.merchant)];
+  if (learned && catMap.has(learned)) return learned;
+  return guessCat(r.merchant, r.maxCat);
+}
+let importDraft = null;
+async function loadImportFile(file) {
+  let sheets;
+  try {
+    const buf = await file.arrayBuffer();
+    const head = new Uint8Array(buf.slice(0, 4));
+    if (head[0] === 0x50 && head[1] === 0x4b) sheets = await readXlsx(buf);
+    else if (/\.csv$/i.test(file.name) || /^[﻿\s]*[^\x00]/.test(new TextDecoder().decode(buf.slice(0, 64)))) sheets = readCsv(new TextDecoder().decode(buf));
+    else throw new Error('format');
+  } catch (e) {
+    toast(e && e.message === 'oldbrowser' ? 'הדפדפן לא מצליח לקרוא את הקובץ. כדאי לעדכן את Chrome' : 'לא הצלחתי לקרוא את הקובץ. צריך את קובץ האקסל מ"פירוט עסקאות" של מקס');
+    return;
+  }
+  const parsed = parseMax(sheets);
+  if (!parsed.length) { toast('לא מצאתי עסקאות בקובץ. צריך את קובץ האקסל מ"פירוט עסקאות" של מקס'); return; }
+  catMap = new Map(state.cats.map(c => [c.id, c]));
+  const have = new Set(state.txs.filter(t => t.imp).map(t => t.imp).concat(state.ignored));
+  const seen = {};
+  const rows = []; let skipped = 0;
+  for (const r of parsed.sort((a, b) => b.date.localeCompare(a.date))) {
+    const base = `${r.date}|${r.amount}|${normMer(r.merchant)}`;
+    seen[base] = (seen[base] || 0) + 1;
+    r.key = `${base}|${seen[base]}`;
+    if (have.has(r.key)) { skipped++; continue; }
+    const near = [-1, 0, 1].map(k => isoDate(new Date(parseISO(r.date).getTime() + k * DAY)));
+    r.dup = !r.refund && state.txs.some(t => !t.imp && t.type === 'expense' && t.amount === r.amount && near.includes(t.date));
+    r.on = !r.dup;
+    r.cat = categorize(r);
+    rows.push(r);
+  }
+  importDraft = { rows, skipped };
+  renderImport();
+  window.scrollTo(0, 0);
+}
+function catOptions(r) {
+  const group = (label, type) => `<optgroup label="${label}">${catsOf(type).map(c => `<option value="${esc(c.id)}" ${c.id === r.cat ? 'selected' : ''}>${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}</optgroup>`;
+  return r.refund ? group('הכנסה', 'income') : group('הוצאה', 'expense') + group('חיסכון', 'saving');
+}
+function renderImport() {
+  const box = $('#impBody');
+  const s = state.settings;
+  if (!importDraft) {
+    box.innerHTML = `<div class="panel">
+      <p style="margin:0 0 12px">מכניסים את כל העסקאות מכרטיס מקס בבת אחת. האפליקציה מסדרת אותן בקטגוריות לבד, לומדת מהתיקונים שלך, ומדלגת על מה שכבר רשום.</p>
+      <ol class="steps">
+        <li>באפליקציה או באתר של מקס: <b>פירוט עסקאות</b> ואז <b>ייצוא לאקסל</b></li>
+        <li>חוזרים לכאן ולוחצים על <b>בחירת הקובץ</b></li>
+        <li>עוברים על הרשימה ומאשרים</li>
+      </ol>
+      <button class="btn primary wide" data-act="pick-file" style="margin-top:16px">בחירת הקובץ</button>
+      ${document.documentElement.classList.contains('android') && isStandalone() ? '<p class="help">טיפ: אפשר גם ללחוץ על הקובץ "שיתוף" ולבחור ב"הכסף שלי". הייבוא נפתח לבד 📲</p>' : ''}
+      <p class="help" style="margin-bottom:0">${s.lastImport ? `ייבוא אחרון: ${fmtFull.format(new Date(s.lastImport))}.` : 'עוד לא היה ייבוא.'} הקובץ נקרא רק בטלפון שלך ולא נשלח לשום מקום.</p>
+    </div>`;
+    return;
+  }
+  const { rows, skipped } = importDraft;
+  const on = rows.filter(r => r.on).length;
+  const dups = rows.filter(r => r.dup).length;
+  if (!rows.length) {
+    box.innerHTML = `<div class="panel"><p class="empty">הכל כבר באפליקציה 👌 ${skipped ? `(${plural(skipped, 'עסקה אחת', 'עסקאות')} מהקובץ כבר יובאו בעבר)` : ''}</p>
+      <button class="btn wide" data-act="pick-file">בחירת קובץ אחר</button></div>`;
+    return;
+  }
+  box.innerHTML = `<p class="imp-sum"><b>נמצאו ${plural(rows.length, 'עסקה חדשה אחת', 'עסקאות חדשות')}</b>${skipped ? `. ${plural(skipped, 'עוד אחת כבר יובאה', `עוד ${skipped} כבר יובאו`)} בעבר ולא ייכנסו שוב` : ''}.</p>
+    ${dups ? `<p class="help">${plural(dups, 'עסקה אחת דומה', `${dups} עסקאות דומות`)} למשהו שכבר רשמת ידנית, ולכן לא מסומנות. אפשר לסמן אם זה בכל זאת חדש.</p>` : ''}
+    <div class="panel imp-list">${rows.map((r, i) => {
+      const c = catMap.get(r.cat) || unknownCat;
+      return `<div class="imp-row ${r.on ? '' : 'off'}">
+        <input type="checkbox" data-imp-on="${i}" ${r.on ? 'checked' : ''} aria-label="ייבוא ${esc(r.merchant)}">
+        <span class="ico" style="--c:${color(c)}">${esc(c.emoji)}</span>
+        <span class="imp-main">
+          <span class="tx-title" dir="auto">${esc(r.merchant)}</span>
+          <span class="imp-meta"><span>${esc(dayLabel(r.date, true))}</span>${r.dup ? '<span class="dup-tag">אולי כבר רשמת</span>' : ''}${r.refund ? '<span class="rec-tag">זיכוי</span>' : ''}</span>
+          <select class="inp imp-cat" data-imp-cat="${i}" aria-label="קטגוריה של ${esc(r.merchant)}">${catOptions(r)}</select>
+        </span>
+        <span class="amt ${r.refund ? 'pos' : ''}">${money(r.amount, r.refund ? '+' : '-')}</span>
+      </div>`; }).join('')}</div>
+    <div class="imp-bar"><button class="btn primary wide" data-act="do-import" ${on ? '' : 'disabled'}>ייבוא ${plural(on, 'עסקה אחת', 'עסקאות')}</button>
+      <button class="link-btn" data-act="pick-file" style="margin-top:10px">בחירת קובץ אחר</button></div>`;
+}
+function applyImport() {
+  const d = importDraft; if (!d) return;
+  let n = 0, latest = '';
+  for (const r of d.rows) {
+    if (!r.on) { state.ignored.push(r.key); continue; }
+    const c = catMap.get(r.cat);
+    const type = c ? c.type : (r.refund ? 'income' : 'expense');
+    const note = r.refund ? `זיכוי: ${r.merchant}` : r.merchant + (r.extra ? ` (${r.extra})` : '');
+    state.txs.push({ id: uid(), type, amount: r.amount, cat: r.cat, date: r.date, note: note.slice(0, 200), created: Date.now() + n, imp: r.key, mer: r.merchant.slice(0, 100) });
+    if (!r.refund) state.merchants[normMer(r.merchant)] = r.cat;
+    if (r.date > latest) latest = r.date;
+    n++;
+  }
+  if (state.ignored.length > 3000) state.ignored = state.ignored.slice(-3000);
+  state.settings.lastImport = Date.now(); state.settings.importSnooze = 0;
+  save();
+  importDraft = null;
+  if (latest) view = periodOf(parseISO(latest));
+  leaveSubScreens('tx');
+  vibrate(12);
+  toast(n ? `יובאו ${plural(n, 'עסקה אחת', 'עסקאות')} ✓` : 'לא יובאו עסקאות');
+}
+$('#maxFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) loadImportFile(f); });
+$('.screen[data-screen="import"]').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.impOn !== undefined) { const r = importDraft.rows[+t.dataset.impOn]; r.on = t.checked; renderImport(); }
+  else if (t.dataset.impCat !== undefined) { const r = importDraft.rows[+t.dataset.impCat]; r.cat = t.value; renderImport(); }
+});
+
 /* ---------- toast + tooltip ---------- */
 let toastTimer;
 function toast(msg, actionLabel, action) {
@@ -1200,6 +1478,10 @@ document.addEventListener('click', e => {
   switch (d.act) {
     case 'add': openTx(); break;
     case 'open-settings': showScreen('settings'); break;
+    case 'open-import': importDraft = null; if (screen === 'import') renderImport(); else showScreen('import'); break;
+    case 'pick-file': $('#maxFile').click(); break;
+    case 'do-import': applyImport(); break;
+    case 'snooze-import': state.settings.importSnooze = Date.now() + 3 * DAY; save(); renderBanner(); break;
     case 'back': goBack(); break;
     case 'close-sheet': sheet.close(); break;
     case 'set-budget': showScreen('settings'); setTimeout(() => { const b = $('#setBudget'); b.focus(); b.scrollIntoView({ block: 'center' }); }, 60); break;
@@ -1274,7 +1556,7 @@ window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() =
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   const n = runRecurring();
-  if (screen !== 'settings') render();
+  if (!SUB.has(screen)) render();
   if (n) toast(`נוספו ${plural(n, 'תנועה קבועה אחת', 'תנועות קבועות')} 🔁`);
 });
 
@@ -1289,7 +1571,17 @@ view = periodOf(new Date());
 const addedOnOpen = runRecurring();
 render();
 if (addedOnOpen) toast(`נוספו ${plural(addedOnOpen, 'תנועה קבועה אחת', 'תנועות קבועות')} 🔁`);
-history.replaceState({ layer: 'root' }, '');
+history.replaceState({ layer: 'root' }, '', /[?&]share=1/.test(location.search) ? location.pathname : undefined);
+// opened from the Android share sheet with a Max file (the service worker parked it in a cache)
+if (window.caches) {
+  caches.open('share-inbox').then(async c => {
+    const key = new URL('shared-file', location.href.split('?')[0]).href;
+    const res = await c.match(key); if (!res) return;
+    const name = decodeURIComponent(res.headers.get('x-name') || 'max.xlsx');
+    const blob = await res.blob(); await c.delete(key);
+    showScreen('import'); loadImportFile(new File([blob], name));
+  }).catch(() => {});
+}
 })();
 </script>
 </body>
