@@ -360,7 +360,7 @@ body[data-screen="settings"] .toast,body[data-screen="import"] .toast{bottom:cal
       <p class="help">שחזור מגיבוי מחליף את כל מה שיש כרגע בטלפון.</p>
       <button class="btn danger wide" data-act="erase">מחיקת כל הנתונים</button>
     </div>
-    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.4.1</p>
+    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.4.2</p>
   </section>
   <!-- Import from Max -->
   <section class="screen" data-screen="import" hidden>
@@ -1381,7 +1381,6 @@ function renderImport() {
         <li>עוברים על הרשימה ומאשרים</li>
       </ol>
       <button class="btn primary wide" data-act="pick-file" style="margin-top:16px">בחירת הקובץ</button>
-      ${document.documentElement.classList.contains('android') && isStandalone() ? '<p class="help">טיפ: אפשר גם ללחוץ על הקובץ "שיתוף" ולבחור ב"הכסף שלי". הייבוא נפתח לבד 📲</p>' : ''}
       <p class="help" style="margin-bottom:0">${s.lastImport ? `ייבוא אחרון: ${fmtFull.format(new Date(s.lastImport))}.` : 'עוד לא היה ייבוא.'} הקובץ נקרא רק בטלפון שלך ולא נשלח לשום מקום.</p>
     </div>`;
     return;

@@ -29,30 +29,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "share_target": {
-    "action": "./share-import",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "files": [
-        {
-          "name": "file",
-          "accept": [
-            ".xlsx",
-            ".csv",
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "text/csv",
-            "application/octet-stream"
-          ]
-        }
-      ]
-    }
-  },
-  "related_applications": [
-    {
-      "platform": "webapp",
-      "url": "https://oc-ofri.github.io/hakesef-sheli/manifest.webmanifest"
-    }
   ]
 }
