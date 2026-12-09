@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* iPhone keeps viewport-fit=cover (safe-area insets). Android/others: no edge-to-edge, so nothing hides under the status or navigation bar */
+<script>/* Edge-to-edge everywhere (viewport-fit=cover) so the browser reports the real system-bar insets; Android also resizes the layout for the keyboard */
 (function(){var a=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(a)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(!ios){document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1, interactive-widget=resizes-content');document.documentElement.classList.add('android')}})();</script>
+if(!ios){document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content');document.documentElement.classList.add('android')}})();</script>
 <meta name="theme-color" content="#e3ebe0" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,6 +20,7 @@ if(!ios){document.querySelector('meta[name=viewport]').setAttribute('content','w
 <script>try{var s=JSON.parse(localStorage.getItem('pocket-tracker-v1')),t=s&&s.settings&&s.settings.theme;if(t==='dark')t='night';if(['sage','blush','lavender','sky','night'].indexOf(t)<0)t='sage';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 :root{
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   color-scheme:light;
   --page:#e3ebe0;--surface:#f6f9f4;--surface-2:#edf2ea;--line:#d3ddd0;--track:#d5dfd1;
   --ink:#1b1f1c;--ink-2:#55615a;--ink-3:#87938b;--accent:#4f7a5e;--accent-soft:#dce9dd;--bar-muted:#b9cfbf;--on-accent:#ffffff;
@@ -50,9 +51,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg{flex:none}
 
-.app{max-width:520px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-bottom) + 112px)}
+.app{max-width:520px;margin:0 auto;padding:0 16px calc(var(--sab) + 112px)}
 .appbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;
-  padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;margin:0 -16px 4px;
+  padding:calc(var(--sat) + 8px) 16px 8px;margin:0 -16px 4px;
   background:var(--page);background:color-mix(in srgb,var(--page) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px)}
 .appbar h1{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
@@ -159,7 +160,7 @@ svg{flex:none}
 .rec-tag{color:var(--accent);font-weight:600}
 
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 92px 1fr;align-items:end;
-  padding:4px 14px calc(env(safe-area-inset-bottom) + 6px);background:var(--surface);background:color-mix(in srgb,var(--surface) 88%,transparent);
+  padding:4px 14px calc(var(--sab) + 6px);background:var(--surface);background:color-mix(in srgb,var(--surface) 88%,transparent);
   -webkit-backdrop-filter:saturate(1.5) blur(18px);backdrop-filter:saturate(1.5) blur(18px);border-top:1px solid var(--line)}
 @media (min-width:560px){.tabbar{border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0}}
 .tabbar [data-tab]{display:grid;justify-items:center;gap:2px;border:0;background:transparent;color:var(--ink-3);font-size:11.5px;font-weight:650;padding:8px 0 2px}
@@ -178,7 +179,7 @@ dialog.sheet::backdrop{background:var(--backdrop)}
 @media (min-width:700px) and (min-height:700px){dialog.sheet{margin:auto;border-radius:26px}}
 .sheet-grab{display:grid;place-items:center;height:18px;touch-action:none;cursor:grab}
 .sheet-grab span{width:40px;height:5px;border-radius:3px;background:var(--line)}
-.sheet-body{padding:0 18px calc(env(safe-area-inset-bottom) + 14px);overflow:auto;max-height:calc(var(--vvh,100dvh) - 26px)}
+.sheet-body{padding:0 18px calc(var(--sab) + 14px);overflow:auto;max-height:calc(var(--vvh,100dvh) - 26px)}
 html.kb .sheet-body{padding-bottom:12px}
 .sheet-top{display:flex;align-items:center;gap:8px;touch-action:none}
 .seg-ctl{flex:1;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border-radius:12px;padding:3px;height:38px}
@@ -268,12 +269,12 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .imp-meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2)}
 .imp-cat{min-height:34px;height:34px;font-size:13.5px;padding-inline-start:10px;padding-inline-end:30px;border-radius:10px;background-position:left 10px center;max-width:100%;width:auto}
 .dup-tag{font-size:12px;font-weight:650;color:var(--crit)}
-.imp-bar{position:sticky;bottom:0;padding:14px 0 calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(to bottom,transparent,var(--page) 26%);display:grid;justify-items:center}
+.imp-bar{position:sticky;bottom:0;padding:14px 0 calc(var(--sab) + 14px);background:linear-gradient(to bottom,transparent,var(--page) 26%);display:grid;justify-items:center}
 
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,16px);opacity:0;pointer-events:none;
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 96px);transform:translate(-50%,16px);opacity:0;pointer-events:none;
   background:var(--ink);color:var(--page);border-radius:16px;padding:11px 16px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);
   transition:opacity .18s,transform .18s;z-index:50;width:max-content;max-width:calc(100% - 32px);font-size:14.5px;font-weight:560}
-body[data-screen="settings"] .toast,body[data-screen="import"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24px)}
+body[data-screen="settings"] .toast,body[data-screen="import"] .toast{bottom:calc(var(--sab) + 24px)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:transparent;color:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
 .tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--page);font-size:13px;font-weight:560;padding:6px 10px;border-radius:9px;white-space:nowrap;box-shadow:var(--shadow)}
@@ -360,7 +361,8 @@ body[data-screen="settings"] .toast,body[data-screen="import"] .toast{bottom:cal
       <p class="help">שחזור מגיבוי מחליף את כל מה שיש כרגע בטלפון.</p>
       <button class="btn danger wide" data-act="erase">מחיקת כל הנתונים</button>
     </div>
-    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.4.2</p>
+    <p class="foot" data-act="diag">נבנה במיוחד בשבילך ♡ גרסה 1.4.3</p>
+    <p class="foot" id="diag" dir="ltr" hidden style="font:11px/1.5 ui-monospace,monospace;word-break:break-all"></p>
   </section>
   <!-- Import from Max -->
   <section class="screen" data-screen="import" hidden>
@@ -1505,6 +1507,7 @@ document.addEventListener('click', e => {
       try { Promise.resolve(ev.prompt()).then(() => ev.userChoice).then(() => { renderBanner(); renderInstall(); }, fallback); } catch (_) { fallback(); }
       break;
     }
+    case 'diag': if (++diagTaps >= 3) { diagTaps = 0; showDiag(); } break;
     case 'seen-installed': state.settings.installedNoticeSeen = true; save(); renderBanner(); break;
     case 'restore': $('#importFile').click(); break;
     case 'csv': doCSV(); break;
@@ -1575,6 +1578,33 @@ document.addEventListener('visibilitychange', () => {
   if (n) toast(`נוספו ${plural(n, 'תנועה קבועה אחת', 'תנועות קבועות')} 🔁`);
 });
 
+/* ---------- system bars: some Chrome versions draw installed apps under the status/navigation bar but report 0 insets ---------- */
+function measureInsets() {
+  const p = document.createElement('div');
+  p.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+  document.body.append(p);
+  const cs = getComputedStyle(p), r = { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+  p.remove(); return r;
+}
+function fixInsets() {
+  const root = document.documentElement.style;
+  root.removeProperty('--sat'); root.removeProperty('--sab');
+  if (!document.documentElement.classList.contains('android') || !isStandalone()) return;
+  const ins = measureInsets();
+  const fullScreen = window.innerHeight >= window.screen.height - 2;   // drawn under both system bars
+  if (fullScreen && ins.top < 1) root.setProperty('--sat', '30px');
+  if (fullScreen && ins.bottom < 1) root.setProperty('--sab', '36px');
+}
+try { window.screen.orientation && window.screen.orientation.addEventListener('change', () => setTimeout(fixInsets, 300)); } catch (_) {}
+let diagTaps = 0;
+function showDiag() {
+  const ins = measureInsets(), cs = getComputedStyle(document.documentElement);
+  $('#diag').textContent = [`mode ${isStandalone() ? 'app' : 'browser'}`, (navigator.userAgent.match(/(Chrome|Version)\/[\d.]+/) || [''])[0],
+    `screen ${window.screen.width}x${window.screen.height} avail ${window.screen.availHeight}`, `inner ${innerWidth}x${innerHeight}`, `vv ${vv ? Math.round(vv.height) : '-'}`,
+    `dpr ${devicePixelRatio}`, `env ${ins.top}/${ins.bottom}`, `used ${cs.getPropertyValue('--sat').trim() || 'env'}/${cs.getPropertyValue('--sab').trim() || 'env'}`].join(' | ');
+  $('#diag').hidden = false;
+}
+
 /* ---------- PWA wiring (only when served from a website) ---------- */
 if (/^https?:$/.test(location.protocol)) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1582,6 +1612,7 @@ if (/^https?:$/.test(location.protocol)) {
 }
 
 applyTheme();
+fixInsets();
 view = periodOf(new Date());
 const addedOnOpen = runRecurring();
 render();
