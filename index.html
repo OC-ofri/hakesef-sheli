@@ -101,6 +101,7 @@ svg{flex:none}
 .stats dt{font-size:12.5px;color:var(--ink-2)}
 .stats dd{margin:2px 0 0;font:650 17px/1.25 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pos{color:var(--good)}
+.sav{color:var(--accent)}
 
 .banner{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:6px 0 14px;display:flex;gap:10px;align-items:flex-start}
 .banner>svg{margin-top:2px;color:var(--accent)}
@@ -177,7 +178,7 @@ dialog.sheet::backdrop{background:var(--backdrop)}
 .sheet-body{padding:0 18px calc(env(safe-area-inset-bottom) + 14px);overflow:auto;max-height:calc(var(--vvh,100dvh) - 26px)}
 html.kb .sheet-body{padding-bottom:12px}
 .sheet-top{display:flex;align-items:center;gap:8px;touch-action:none}
-.seg-ctl{flex:1;display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border-radius:12px;padding:3px;height:38px}
+.seg-ctl{flex:1;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border-radius:12px;padding:3px;height:38px}
 .seg-ctl button{border:0;background:transparent;border-radius:9px;font-weight:650;font-size:14px;color:var(--ink-2)}
 .seg-ctl button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .date-pill{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;background:var(--surface-2);font-weight:650;font-size:14px;white-space:nowrap;color:var(--ink)}
@@ -229,7 +230,7 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .swatch[aria-pressed="true"]{color:var(--ink)}
 .swatch[aria-pressed="true"] .sw{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--ink)}
 .ce-row{display:grid;grid-template-columns:50px minmax(0,1fr) 98px 42px;gap:6px;align-items:center;margin-bottom:8px}
-.ce-row.income{grid-template-columns:50px minmax(0,1fr) 42px}
+.ce-row.nob{grid-template-columns:50px minmax(0,1fr) 42px}
 .ce-ico{position:relative;display:block}
 .ce-ico::after{content:"";position:absolute;inset-inline-start:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:var(--c);border:2.5px solid var(--surface)}
 .ce-emoji{text-align:center;padding:0;font-size:20px}
@@ -238,7 +239,7 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .ce-del{flex:none;width:42px;height:42px;border:0;background:transparent;border-radius:12px;color:var(--ink-3);display:grid;place-items:center;font-size:12px;font-weight:700}
 .ce-del.armed{background:var(--crit-fill);color:#fff;width:auto;padding:0 8px}
 .ce-row.armed-row{grid-template-columns:50px minmax(0,1fr) 98px auto}
-.ce-row.income.armed-row{grid-template-columns:50px minmax(0,1fr) auto}
+.ce-row.nob.armed-row{grid-template-columns:50px minmax(0,1fr) auto}
 .rec-row{display:flex;align-items:center;gap:10px;padding:6px 0}
 .rec-row + .rec-row{border-top:1px solid var(--line)}
 .add-cat{margin:6px 2px 4px}
@@ -319,6 +320,9 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
     <div class="panel" id="expEditor"></div>
     <h2 class="set-title">קטגוריות הכנסה</h2>
     <div class="panel" id="incEditor"></div>
+    <h2 class="set-title">קטגוריות חיסכון</h2>
+    <p class="help">כסף שעובר להשקעות או לחיסכון. לא נחשב כהוצאה ולא נכנס לתקציב.</p>
+    <div class="panel" id="savEditor"></div>
     <div id="installBox"></div>
     <h2 class="set-title">גיבוי ונתונים</h2>
     <div class="panel">
@@ -332,7 +336,7 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
       <p class="help">שחזור מגיבוי מחליף את כל מה שיש כרגע בטלפון.</p>
       <button class="btn danger wide" data-act="erase">מחיקת כל הנתונים</button>
     </div>
-    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.1</p>
+    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.2</p>
   </section>
 </div>
 
@@ -352,6 +356,7 @@ body[data-screen="settings"] .toast{bottom:calc(env(safe-area-inset-bottom) + 24
         <div class="seg-ctl" role="group" aria-label="סוג התנועה">
           <button type="button" data-type="expense" aria-pressed="true">הוצאה</button>
           <button type="button" data-type="income" aria-pressed="false">הכנסה</button>
+          <button type="button" data-type="saving" aria-pressed="false">חיסכון</button>
         </div>
         <label class="date-pill"><span data-ico="cal"></span><span id="dateLbl">היום</span><input type="date" id="txDate" aria-label="תאריך"></label>
       </div>
@@ -419,10 +424,14 @@ const ICON = {
   month: sv('<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"/>', 24),
   list: sv('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', 24),
   plus: sv('<path d="M12 5v14M5 12h14"/>', 30),
+  trend: sv('<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>', 18),
 };
 $$('[data-ico]').forEach(el => { el.outerHTML = ICON[el.dataset.ico] || ''; });
 
 /* ---------- data ---------- */
+const TYPES = ['expense', 'income', 'saving'];
+const toType = t => TYPES.includes(t) ? t : 'expense';
+const otherId = type => type === 'income' ? 'other-inc' : type === 'saving' ? 'other-sav' : 'other-exp';
 const CURRENCIES = { ILS: ['₪', 'שקל (₪)'], USD: ['$', 'דולר ($)'], EUR: ['€', 'יורו (€)'], GBP: ['£', 'לירה שטרלינג (£)'] };
 const THEMES = { sage: ['מרווה', '#e3ebe0', '#4f7a5e'], blush: ['ורוד', '#f3e4e3', '#b05c72'], lavender: ['לבנדר', '#e7e4f3', '#6a58b8'], sky: ['תכלת', '#dfebf2', '#2f6f98'], night: ['לילה', '#0f1216', '#8cc0a0'] };
 
@@ -433,7 +442,11 @@ function defaultCats() {
   const inc = [['משכורת', '💼'], ['הכנסה נוספת', '💸'], ['מתנה', '🎁']]
     .map(([name, emoji]) => ({ id: uid(), type: 'income', name, emoji, slot: null, budget: 0 }));
   inc.push({ id: 'other-inc', type: 'income', name: 'הכנסה אחרת', emoji: '✨', slot: null, budget: 0, fixed: true });
-  return [...exp, ...inc];
+  return [...exp, ...inc, ...defaultSavingCats()];
+}
+function defaultSavingCats() {
+  return [{ id: uid(), type: 'saving', name: 'השקעות', emoji: '📈', slot: null, budget: 0 },
+          { id: 'other-sav', type: 'saving', name: 'חיסכון', emoji: '🐷', slot: null, budget: 0, fixed: true }];
 }
 function freshState() {
   return { v: 2, settings: { name: 'אביטל', nameSet: true, currency: 'ILS', budget: 0, theme: 'sage', lastBackup: null, snoozeUntil: 0, installDismissed: false, createdAt: Date.now(), lastCat: {} }, cats: defaultCats(), txs: [], recurring: [] };
@@ -450,23 +463,25 @@ function normalize(d) {
   if (!settings.nameSet) { if (!settings.name) settings.name = 'אביטל'; settings.nameSet = true; }
   settings.name = String(settings.name || '').slice(0, 20);
   const usedSlots = new Set();
-  const cats = d.cats.filter(c => c && c.id && c.name && (c.type === 'expense' || c.type === 'income')).map(c => {
+  const cats = d.cats.filter(c => c && c.id && c.name && TYPES.includes(c.type)).map(c => {
     const slot = c.type === 'expense' && Number.isInteger(c.slot) && c.slot >= 0 && c.slot < 8 && !usedSlots.has(c.slot) ? c.slot : null;
     if (slot != null) usedSlots.add(slot);
     return { id: String(c.id), type: c.type, name: String(c.name).slice(0, 40), emoji: String(c.emoji || '•').slice(0, 16), slot, budget: Math.max(0, Math.round(+c.budget || 0)), fixed: !!c.fixed };
   });
   if (!cats.some(c => c.id === 'other-exp')) cats.push({ id: 'other-exp', type: 'expense', name: 'אחר', emoji: '📦', slot: null, budget: 0, fixed: true });
   if (!cats.some(c => c.id === 'other-inc')) cats.push({ id: 'other-inc', type: 'income', name: 'הכנסה אחרת', emoji: '✨', slot: null, budget: 0, fixed: true });
+  if (!cats.some(c => c.type === 'saving')) cats.push(...defaultSavingCats());
+  if (!cats.some(c => c.id === 'other-sav')) cats.push({ id: 'other-sav', type: 'saving', name: 'חיסכון', emoji: '🐷', slot: null, budget: 0, fixed: true });
   const byId = new Map(cats.map(c => [c.id, c]));
-  const fixCat = (id, type) => { const c = byId.get(String(id)); return c && c.type === type ? c.id : (type === 'income' ? 'other-inc' : 'other-exp'); };
+  const fixCat = (id, type) => { const c = byId.get(String(id)); return c && c.type === type ? c.id : otherId(type); };
   const recurring = (Array.isArray(d.recurring) ? d.recurring : [])
     .filter(r => r && r.id && Number.isFinite(+r.amount) && +r.amount > 0 && /^\d{4}-\d{2}$/.test(r.lastMonth))
     .map(r => {
-      const type = r.type === 'income' ? 'income' : 'expense';
+      const type = toType(r.type);
       return { id: String(r.id), type, amount: Math.round(+r.amount), cat: fixCat(r.cat, type), note: String(r.note || '').slice(0, 200), day: Math.min(31, Math.max(1, Math.round(+r.day) || 1)), lastMonth: r.lastMonth, created: +r.created || Date.now() };
     });
   const txs = d.txs.filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && Number.isFinite(+t.amount) && +t.amount > 0).map(t => {
-    const type = t.type === 'income' ? 'income' : 'expense';
+    const type = toType(t.type);
     const o = { id: String(t.id || uid()), type, amount: Math.round(+t.amount), cat: fixCat(t.cat, type), date: t.date, note: String(t.note || '').slice(0, 200), created: +t.created || Date.now() };
     if (t.rec) o.rec = String(t.rec);
     return o;
@@ -512,7 +527,7 @@ function runRecurring() {
       if (key > curKey) break;
       const day = Math.min(r.day, new Date(y, m + 1, 0).getDate());
       if (key === curKey && day > now.getDate()) break;
-      if (!state.cats.some(c => c.id === r.cat && c.type === r.type)) r.cat = r.type === 'income' ? 'other-inc' : 'other-exp';
+      if (!state.cats.some(c => c.id === r.cat && c.type === r.type)) r.cat = otherId(r.type);
       state.txs.push({ id: uid(), type: r.type, amount: r.amount, cat: r.cat, date: `${key}-${pad(day)}`, note: r.note, created: Date.now() + added, rec: r.id });
       r.lastMonth = key; added++;
     }
@@ -567,8 +582,10 @@ function greeting() {
 
 /* ---------- category helpers ---------- */
 const catsOf = type => state.cats.filter(c => c.type === type).sort((a, b) => (a.fixed ? 1 : 0) - (b.fixed ? 1 : 0));
-const color = c => c && c.slot != null ? `var(--s${c.slot + 1})` : 'var(--s-other)';
-const otherId = type => type === 'income' ? 'other-inc' : 'other-exp';
+const color = c => c && c.type === 'saving' ? 'var(--accent)' : c && c.slot != null ? `var(--s${c.slot + 1})` : 'var(--s-other)';
+const WORD = { expense: ['הוצאה', 'הוצאה חדשה', 'ההוצאה נשמרה'], income: ['הכנסה', 'הכנסה חדשה', 'ההכנסה נשמרה'], saving: ['חיסכון', 'חיסכון חדש', 'החיסכון נשמר 📈'] };
+const signOf = type => type === 'income' ? '+' : type === 'saving' ? 'none' : '-';
+const amtCls = type => type === 'income' ? 'pos' : type === 'saving' ? 'sav' : '';
 function firstFreeSlot() {
   const used = new Set(state.cats.filter(c => c.type === 'expense' && c.slot != null).map(c => c.slot));
   for (let i = 0; i < 8; i++) if (!used.has(i)) return i;
@@ -578,12 +595,13 @@ const unknownCat = { name: 'ללא קטגוריה', emoji: '•', slot: null };
 const isCurMonth = () => { const n = new Date(); return view.y === n.getFullYear() && view.m === n.getMonth(); };
 function monthTx(y, m) { const k = mkey(y, m) + '-'; return state.txs.filter(t => t.date.startsWith(k)); }
 function sums(list) {
-  let inc = 0, exp = 0; const by = new Map();
+  let inc = 0, exp = 0, sav = 0; const by = new Map();
   for (const t of list) {
     if (t.type === 'income') inc += t.amount;
+    else if (t.type === 'saving') sav += t.amount;
     else { exp += t.amount; by.set(t.cat, (by.get(t.cat) || 0) + t.amount); }
   }
-  return { inc, exp, by };
+  return { inc, exp, sav, by };
 }
 
 /* ---------- render ---------- */
@@ -616,7 +634,7 @@ function markHTML(p, text) {
 }
 
 function renderHero(list) {
-  const { inc, exp, by } = sums(list);
+  const { inc, exp, sav, by } = sums(list);
   const budget = state.settings.budget;
   const n = new Date();
   const cur = isCurMonth();
@@ -633,7 +651,7 @@ function renderHero(list) {
     else { label = 'חריגה מהתקציב'; big = money(-left); bigCls = 'over'; }
     sub = `מתוך ${money(budget)}` + (cur ? `, ${daysLeft === 1 ? 'היום אחרון בחודש' : `עוד ${daysLeft} ימים לסוף החודש`}` : '');
     if (cur && left > 0) {
-      const diff = Math.round(budget * day / dim - exp);
+      const diff = Math.round((budget * day / dim - exp) / 100) * 100;
       if (diff >= 0) notes.push(`<span class="ok">${ICON.check}<span>את <b>${money(diff)}</b> מתחת לקצב המתוכנן. יפה מאוד!</span></span>`);
       else notes.push(`<span class="warn">${ICON.warn}<span>את <b>${money(-diff)}</b> מעל הקצב המתוכנן עד היום</span></span>`);
       const per = left / daysLeft;
@@ -646,6 +664,7 @@ function renderHero(list) {
     big = money(exp);
     sub = `<button class="link-btn" data-act="set-budget">הגדרת תקציב חודשי</button> כדי לראות כמה נשאר לך`;
   }
+  if (sav) notes.push(`<span class="ok">${ICON.trend}<span>חסכת <b>${money(sav)}</b> ${cur ? 'החודש' : `ב${monthName}`}. כל הכבוד!</span></span>`);
   if (!state.txs.length) notes.push(`<span>${ICON.check}<span>${state.settings.name ? `היי ${esc(state.settings.name)}! ` : ''}מתחילים עם ה־<b>+</b> למטה. כל הוצאה לוקחת כמה שניות.</span></span>`);
 
   const segs = []; let other = 0; const otherIds = [];
@@ -663,7 +682,7 @@ function renderHero(list) {
       <div class="strip-fill ${fill > 0 && fill < 100 ? 'partial' : ''}" style="width:${fill}%">${segs.map(s =>
         `<span class="seg" style="flex-grow:${s.a};background:${color(s.c)}" data-cat="${esc(s.c.id)}" data-tip="${esc(`${s.c.emoji} ${s.c.name}: ${money(s.a)} (${pct(s.a, exp)})`)}"></span>`).join('')}</div>
     </div>${marks}</div>`;
-  const net = inc - exp;
+  const net = inc - exp - sav;
   const stats = `<dl class="stats">
       <div><dt>הכנסות</dt><dd class="${inc ? 'pos' : ''}">${money(inc, inc ? '+' : '')}</dd></div>
       <div><dt>הוצאות</dt><dd>${money(exp)}</dd></div>
@@ -763,19 +782,19 @@ function renderTx(list) {
   const recIds = new Set(state.recurring.map(r => r.id));
   let html = '', i = 0;
   while (i < rows.length) {
-    const date = rows[i].date; let dayExp = 0, dayInc = 0, items = '';
+    const date = rows[i].date; let dayExp = 0, dayInc = 0, daySav = 0, items = '';
     while (i < rows.length && rows[i].date === date) {
       const t = rows[i++];
       const c = catMap.get(t.cat) || unknownCat;
-      if (t.type === 'income') dayInc += t.amount; else dayExp += t.amount;
+      if (t.type === 'income') dayInc += t.amount; else if (t.type === 'saving') daySav += t.amount; else dayExp += t.amount;
       const rec = t.rec && recIds.has(t.rec) ? ' <span class="rec-tag">🔁 קבועה</span>' : '';
       const sub = t.note ? esc(c.name) + rec : (rec ? rec.trim() : '');
       items += `<button class="tx" data-tx="${esc(t.id)}">
         <span class="ico" style="--c:${color(c)}">${esc(c.emoji)}</span>
         <span class="tx-main"><span class="tx-title" dir="auto">${esc(t.note || c.name)}</span>${sub ? `<span class="tx-sub">${sub}</span>` : ''}</span>
-        <span class="amt ${t.type === 'income' ? 'pos' : ''}">${money(t.amount, t.type === 'income' ? '+' : '-')}</span></button>`;
+        <span class="amt ${amtCls(t.type)}">${money(t.amount, signOf(t.type))}</span></button>`;
     }
-    const tot = dayExp ? money(dayExp, '-') : money(dayInc, '+');
+    const tot = dayExp ? money(dayExp, '-') : dayInc ? money(dayInc, '+') : money(daySav, 'none');
     html += `<div class="day"><span>${esc(dayLabel(date))}</span><span class="amt">${tot}</span></div>${items}`;
   }
   el.innerHTML = html;
@@ -790,8 +809,10 @@ function renderBanner() {
     html = `<p><b>הדפדפן לא שומר את הנתונים</b> (אולי גלישה בסתר). כדאי להוריד גיבוי לפני שסוגרים.</p><div class="b-actions"><button class="btn primary" data-act="backup">הורדת גיבוי</button></div>`;
   } else if (state.txs.length >= 5 && now > (s.snoozeUntil || 0) && (s.lastBackup ? now - s.lastBackup > 30 * DAY : now - s.createdAt > 14 * DAY)) {
     html = `<p>הנתונים שמורים רק בטלפון שלך. גיבוי שומר עליהם גם אם משהו נמחק.</p><div class="b-actions"><button class="btn primary" data-act="backup">גיבוי עכשיו</button><button class="btn" data-act="snooze">אחר כך</button></div>`;
-  } else if (canInstall() && !s.installDismissed && matchMedia('(pointer: coarse)').matches) {
-    html = `<p>אפשר להתקין את האפליקציה במסך הבית: נפתחת במסך מלא ועובדת בלי אינטרנט.</p><div class="b-actions"><button class="btn primary" data-act="how-install">איך מתקינים</button><button class="btn" data-act="dismiss-install">לא עכשיו</button></div>`;
+  } else if (canInstall() && !s.installDismissed && (installEvt || matchMedia('(pointer: coarse)').matches)) {
+    html = `<p>אפשר להתקין את האפליקציה במסך הבית: נפתחת במסך מלא ועובדת בלי אינטרנט.</p><div class="b-actions">${installEvt
+      ? '<button class="btn primary" data-act="install">התקנת האפליקציה</button>'
+      : '<button class="btn primary" data-act="how-install">איך מתקינים</button>'}<button class="btn" data-act="dismiss-install">לא עכשיו</button></div>`;
   }
   b.hidden = !html;
   b.className = cls;
@@ -871,8 +892,8 @@ function updateSheet() {
     const last = state.settings.lastCat[type];
     sheetCat = list.some(c => c.id === last) ? last : list[0].id;
   }
-  const word = type === 'income' ? 'הכנסה' : 'הוצאה';
-  $('#txTitle').textContent = editing ? `עריכת ${word}` : `${word} חדשה`;
+  const [word, fresh] = WORD[type];
+  $('#txTitle').textContent = editing ? `עריכת ${word}` : fresh;
   $('#txSave').textContent = editing ? 'שמירת שינויים' : `שמירת ${word}`;
   $$('.seg-ctl button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
   $('#curSym').textContent = sym();
@@ -916,7 +937,7 @@ $('#txForm').addEventListener('submit', e => {
   let tx;
   if (editing) { tx = editing; Object.assign(tx, { type, amount, cat, date, note }); }
   else { tx = { id: uid(), type, amount, cat, date, note, created: Date.now() }; state.txs.push(tx); }
-  let msg = wasEdit ? 'השינויים נשמרו' : (type === 'income' ? 'ההכנסה נשמרה' : 'ההוצאה נשמרה');
+  let msg = wasEdit ? 'השינויים נשמרו' : WORD[type][2];
   if (repeatOn) {
     const day = +date.slice(8, 10);
     if (tpl) Object.assign(tpl, { type, amount, cat, note, day });
@@ -1001,12 +1022,12 @@ function renderRecurring() {
     const c = catMap.get(r.cat) || unknownCat;
     return `<div class="rec-row" data-rid="${esc(r.id)}"><span class="ico" style="--c:${color(c)}">${esc(c.emoji)}</span>
       <span class="tx-main"><span class="tx-title" dir="auto">${esc(r.note || c.name)}</span><span class="tx-sub">ב־${r.day} לכל חודש</span></span>
-      <span class="amt ${r.type === 'income' ? 'pos' : ''}">${money(r.amount, r.type === 'income' ? '+' : '-')}</span>
+      <span class="amt ${amtCls(r.type)}">${money(r.amount, signOf(r.type))}</span>
       <button type="button" class="ce-del" data-act="del-rec" aria-label="הפסקת ${esc(r.note || c.name)}">${ICON.x}</button></div>`;
   }).join('') + (totExp ? `<p class="help" style="margin:10px 0 0">סה״כ הוצאות קבועות: <b>${money(totExp)}</b> בחודש</p>` : '');
 }
 function renderEditors() {
-  const row = c => `<div class="ce-row ${c.type}" data-cid="${esc(c.id)}">
+  const row = c => `<div class="ce-row ${c.type === 'expense' ? '' : 'nob'}" data-cid="${esc(c.id)}">
       <span class="ce-ico" style="--c:${color(c)}"><input class="inp ce-emoji" value="${esc(c.emoji)}" aria-label="אימוג'י של ${esc(c.name)}" autocomplete="off"></span>
       <input class="inp ce-name" value="${esc(c.name)}" dir="auto" maxlength="40" aria-label="שם הקטגוריה" autocomplete="off">
       ${c.type === 'expense' ? `<input class="inp ce-budget" dir="ltr" inputmode="decimal" placeholder="בלי מגבלה" value="${c.budget ? c.budget / 100 : ''}" aria-label="מגבלה חודשית ל${esc(c.name)}" autocomplete="off">` : ''}
@@ -1014,6 +1035,7 @@ function renderEditors() {
     </div>`;
   $('#expEditor').innerHTML = catsOf('expense').map(row).join('') + '<button class="link-btn add-cat" data-act="add-cat" data-type="expense">+ קטגוריה חדשה</button>';
   $('#incEditor').innerHTML = catsOf('income').map(row).join('') + '<button class="link-btn add-cat" data-act="add-cat" data-type="income">+ קטגוריה חדשה</button>';
+  $('#savEditor').innerHTML = catsOf('saving').map(row).join('') + '<button class="link-btn add-cat" data-act="add-cat" data-type="saving">+ קטגוריה חדשה</button>';
 }
 $('.screen[data-screen="settings"]').addEventListener('change', e => {
   const t = e.target, s = state.settings;
@@ -1052,7 +1074,8 @@ let installEvt = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const canInstall = () => /^https?:$/.test(location.protocol) && !isStandalone();
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (screen === 'settings') renderInstall(); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderBanner(); if (screen === 'settings') renderInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; state.settings.installDismissed = true; save(); renderBanner(); renderInstall(); toast('האפליקציה הותקנה ✓ מעכשיו פותחים מהאייקון'); });
 function renderInstall() {
   const box = $('#installBox');
   if (!canInstall()) { box.innerHTML = ''; return; }
@@ -1093,7 +1116,7 @@ function doCSV() {
   const rows = state.txs.slice().sort((a, b) => a.date.localeCompare(b.date) || a.created - b.created);
   for (const t of rows) {
     const c = catMap.get(t.cat) || unknownCat;
-    lines.push([t.date, t.type === 'income' ? 'הכנסה' : 'הוצאה', cell(c.name), (t.type === 'income' ? '' : '-') + (t.amount / 100).toFixed(2), state.settings.currency, cell(t.note), t.rec ? 'כן' : ''].join(','));
+    lines.push([t.date, WORD[t.type][0], cell(c.name), (t.type === 'income' ? '' : '-') + (t.amount / 100).toFixed(2), state.settings.currency, cell(t.note), t.rec ? 'כן' : ''].join(','));
   }
   deliverFile(`hakesef-sheli-${todayISO()}.csv`, '﻿' + lines.join('\r\n'), 'text/csv').then(ok => ok && toast(`יוצאו ${plural(rows.length, 'תנועה אחת', 'תנועות')}`));
 }
@@ -1162,7 +1185,7 @@ document.addEventListener('click', e => {
     case 'snooze': state.settings.snoozeUntil = Date.now() + 7 * DAY; save(); renderBanner(); break;
     case 'dismiss-install': state.settings.installDismissed = true; save(); renderBanner(); break;
     case 'how-install': showScreen('settings'); setTimeout(() => { const t = $('#installTitle'); if (t) t.scrollIntoView({ block: 'start' }); }, 60); break;
-    case 'install': if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; renderInstall(); }); } break;
+    case 'install': if (installEvt) { const ev = installEvt; ev.prompt(); ev.userChoice.finally(() => { installEvt = null; renderBanner(); renderInstall(); }); } break;
     case 'restore': $('#importFile').click(); break;
     case 'csv': doCSV(); break;
     case 'erase': armButton(el, 'למחוק הכל? לחיצה נוספת מוחקת לצמיתות', () => {
@@ -1173,7 +1196,7 @@ document.addEventListener('click', e => {
       fillSettings(); render(); toast('כל הנתונים נמחקו');
     }); break;
     case 'add-cat': {
-      const type = d.type === 'income' ? 'income' : 'expense';
+      const type = toType(d.type);
       const c = { id: uid(), type, name: 'קטגוריה חדשה', emoji: '🏷️', slot: type === 'expense' ? firstFreeSlot() : null, budget: 0 };
       const idx = state.cats.findIndex(x => x.id === otherId(type));
       state.cats.splice(idx < 0 ? state.cats.length : idx, 0, c);
