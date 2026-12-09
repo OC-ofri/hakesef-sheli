@@ -360,7 +360,7 @@ body[data-screen="settings"] .toast,body[data-screen="import"] .toast{bottom:cal
       <p class="help">שחזור מגיבוי מחליף את כל מה שיש כרגע בטלפון.</p>
       <button class="btn danger wide" data-act="erase">מחיקת כל הנתונים</button>
     </div>
-    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.4</p>
+    <p class="foot">נבנה במיוחד בשבילך ♡ גרסה 1.4.1</p>
   </section>
   <!-- Import from Max -->
   <section class="screen" data-screen="import" hidden>
@@ -862,7 +862,9 @@ function renderBanner() {
     html = `<p>עבר שבוע מהייבוא האחרון ממקס. להכניס את העסקאות החדשות?</p><div class="b-actions"><button class="btn primary" data-act="open-import">ייבוא עכשיו</button><button class="btn" data-act="snooze-import">אחר כך</button></div>`;
   } else if (state.txs.length >= 5 && now > (s.snoozeUntil || 0) && (s.lastBackup ? now - s.lastBackup > 30 * DAY : now - s.createdAt > 14 * DAY)) {
     html = `<p>הנתונים שמורים רק בטלפון שלך. גיבוי שומר עליהם גם אם משהו נמחק.</p><div class="b-actions"><button class="btn primary" data-act="backup">גיבוי עכשיו</button><button class="btn" data-act="snooze">אחר כך</button></div>`;
-  } else if (canInstall() && !s.installDismissed && (installEvt || matchMedia('(pointer: coarse)').matches)) {
+  } else if (canInstall() && appInstalled && !s.installedNoticeSeen) {
+    html = `<p>האפליקציה כבר מותקנת אצלך 🎉 מעכשיו פותחים אותה מהאייקון <b>"הכסף שלי"</b> במסך הבית.</p><div class="b-actions"><button class="btn" data-act="seen-installed">הבנתי</button></div>`;
+  } else if (canInstall() && !appInstalled && !s.installDismissed && (installEvt || matchMedia('(pointer: coarse)').matches)) {
     html = `<p>אפשר להתקין את האפליקציה במסך הבית: נפתחת במסך מלא ועובדת בלי אינטרנט.</p><div class="b-actions">${installEvt
       ? '<button class="btn primary" data-act="install">התקנת האפליקציה</button>'
       : '<button class="btn primary" data-act="how-install">איך מתקינים</button>'}<button class="btn" data-act="dismiss-install">לא עכשיו</button></div>`;
@@ -1141,14 +1143,21 @@ const isStandalone = () => matchMedia('(display-mode: standalone)').matches || n
 const canInstall = () => /^https?:$/.test(location.protocol) && !isStandalone();
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderBanner(); if (screen === 'settings') renderInstall(); });
+let appInstalled = false;
+if (canInstall() && navigator.getInstalledRelatedApps) {
+  navigator.getInstalledRelatedApps().then(apps => {
+    if (apps && apps.length) { appInstalled = true; installEvt = null; renderBanner(); if (screen === 'settings') renderInstall(); }
+  }).catch(() => {});
+}
 window.addEventListener('appinstalled', () => { installEvt = null; state.settings.installDismissed = true; save(); renderBanner(); renderInstall(); toast('האפליקציה הותקנה ✓ מעכשיו פותחים מהאייקון'); });
 function renderInstall() {
   const box = $('#installBox');
   if (!canInstall()) { box.innerHTML = ''; return; }
   let body;
-  if (installEvt) body = `<p class="help">ההתקנה מוסיפה אייקון למסך הבית. האפליקציה נפתחת במסך מלא ועובדת גם בלי אינטרנט.</p><button class="btn primary wide" data-act="install">התקנת האפליקציה</button>`;
+  if (appInstalled) body = `<p class="help" style="margin:0">האפליקציה כבר מותקנת בטלפון הזה ✓ פותחים אותה מהאייקון <b>"הכסף שלי"</b> במסך הבית או ברשימת האפליקציות.</p>`;
+  else if (installEvt) body = `<p class="help">ההתקנה מוסיפה אייקון למסך הבית. האפליקציה נפתחת במסך מלא ועובדת גם בלי אינטרנט.</p><button class="btn primary wide" data-act="install">התקנת האפליקציה</button>`;
   else if (isIOS()) body = `<p class="help" style="margin:0">בספארי: לחצי על כפתור השיתוף ${ICON.share} (או קודם על ⋯) ואז על <b>"הוספה למסך הבית"</b>. ככה האפליקציה נפתחת במסך מלא, עובדת בלי אינטרנט, והנתונים לא נמחקים לבד.</p>`;
-  else body = `<p class="help" style="margin:0">בכרום: לחצי על ⋮ ואז על <b>"הוספה למסך הבית"</b> או <b>"התקנת אפליקציה"</b>. ככה האפליקציה נפתחת במסך מלא ועובדת בלי אינטרנט.</p>`;
+  else body = `<p class="help" style="margin:0">בכרום: לחצי על ⋮ ואז על <b>"הוספה למסך הבית"</b> או <b>"התקנת אפליקציה"</b>. ככה האפליקציה נפתחת במסך מלא ועובדת בלי אינטרנט.<br>אם במקום זה מופיע <b>"פתיחה באפליקציה"</b>, היא כבר מותקנת אצלך: פותחים מהאייקון "הכסף שלי".</p>`;
   box.innerHTML = `<h2 class="set-title" id="installTitle">התקנה בטלפון</h2><div class="panel">${body}</div>`;
 }
 
@@ -1490,7 +1499,14 @@ document.addEventListener('click', e => {
     case 'snooze': state.settings.snoozeUntil = Date.now() + 7 * DAY; save(); renderBanner(); break;
     case 'dismiss-install': state.settings.installDismissed = true; save(); renderBanner(); break;
     case 'how-install': showScreen('settings'); setTimeout(() => { const t = $('#installTitle'); if (t) t.scrollIntoView({ block: 'start' }); }, 60); break;
-    case 'install': if (installEvt) { const ev = installEvt; ev.prompt(); ev.userChoice.finally(() => { installEvt = null; renderBanner(); renderInstall(); }); } break;
+    case 'install': {
+      const ev = installEvt; installEvt = null;
+      const fallback = () => { renderBanner(); showScreen('settings'); setTimeout(() => { renderInstall(); const t = $('#installTitle'); if (t) t.scrollIntoView({ block: 'start' }); }, 60); };
+      if (!ev) { fallback(); break; }
+      try { Promise.resolve(ev.prompt()).then(() => ev.userChoice).then(() => { renderBanner(); renderInstall(); }, fallback); } catch (_) { fallback(); }
+      break;
+    }
+    case 'seen-installed': state.settings.installedNoticeSeen = true; save(); renderBanner(); break;
     case 'restore': $('#importFile').click(); break;
     case 'csv': doCSV(); break;
     case 'erase': armButton(el, 'למחוק הכל? לחיצה נוספת מוחקת לצמיתות', () => {

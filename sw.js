@@ -1,5 +1,5 @@
 // Offline cache for "הכסף שלי". Bump VERSION whenever index.html changes so phones pick up the update.
-const VERSION = 'v1.4.0';
+const VERSION = 'v1.4.1';
 const CACHE = 'hakesef-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 

@@ -48,5 +48,11 @@
         }
       ]
     }
-  }
+  },
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://oc-ofri.github.io/hakesef-sheli/manifest.webmanifest"
+    }
+  ]
 }
